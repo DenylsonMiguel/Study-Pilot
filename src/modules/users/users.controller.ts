@@ -14,6 +14,32 @@ class UsersController {
     const result = await this.service.getMe(req.user.name);
     respond<{ name: string, email: string, id: string }>(result, res);
   }
+  
+  updateName = async (req: Request, res: Response) => {
+    if (!req.body) return respond(Result.fail("Invalid or Missing body", 400, "BAD_REQUEST"), res);
+    
+    if (!req.user) return respond(Result.fail("You dont have permission", 403, "FORBBIDEN"), res);
+    
+    if (typeof req.body.name !== "string") return respond(Result.fail("Missing or Invalid name", 400, "BAD_REQUEST"), res);
+    
+    if (req.body.name === req.user.name) return respond(Result.fail("Invalid name", 409, "CONFLICT"), res);
+    
+    const result = await this.service.updateName(req.user.name, req.body.name);
+    
+    return respond<{ user: { name: string, id: string } }>(result, res);
+  }
+  
+  updatePassword = async (req: Request, res: Response) => {
+    if (!req.body) return respond(Result.fail("Invalid or Missing body", 400, "BAD_REQUEST"), res);
+    
+    if (!req.user) return respond(Result.fail("You dont have permission", 403, "FORBBIDEN"), res);
+    
+    if (typeof req.body.password !== "string") return respond(Result.fail("Missing or Invalid password", 400, "BAD_REQUEST"), res);
+    
+    const result = await this.service.updatePassword(req.body.password, req.user.name);
+    
+    return respond<{ user: { name: string, id: string } }>(result, res);
+  }
 }
 
 export default function usersController() { 

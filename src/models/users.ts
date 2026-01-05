@@ -11,6 +11,7 @@ export interface User extends Document {
   password: string;
   email: string;
   subjects: string[];
+  tokenVersion: number;
 }
 
 const userSchema = new Schema<User>({
@@ -20,7 +21,8 @@ const userSchema = new Schema<User>({
   role: { type: String, enum: Object.values(UserRole), default: UserRole.USER, required: true },
   password: { type: String, required: true },
   email: { type: String, required: true, unique: true },
-  subjects: { type: [String], required: true, default: [] }
+  subjects: { type: [String], required: true, default: [] },
+  tokenVersion: { type: Number, required: true, default: 0 },
 });
 
 export const UserModel = mongoose.model<User>("User", userSchema);

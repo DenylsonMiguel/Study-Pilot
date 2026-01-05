@@ -86,10 +86,11 @@ export class AuthService {
       
       if (!isMatch || !user) return Result.fail("Wrong Email or Password", 401, "UNAUTHORIZED");
       
+      const token = jwt.sign({ id: user._id, name: user.name, tokenVersion: user.tokenVersion }, JWT_SECRET!, { expiresIn: "1h"});
+      
       await sendMail({ to: email, subject: "You have successfully logged in", text: loginSuccessfull.text(user.name) , html: loginSuccessfull.page(user.name) })
         .catch((err) => console.error("Error on sending email: " + err));
       
-      const token = jwt.sign({ id: user._id, name: user.name }, JWT_SECRET!, { expiresIn: "1h"});
       return Result.ok({ token }, 200);
     } catch (err) {
       console.error("Error on login: " + err);
